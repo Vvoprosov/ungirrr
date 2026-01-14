@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Courses</title>
+<style>
+html, body {
+    margin:0;
+    font-family:system-ui,sans-serif;
+    background:#f4f5f7;
+    overflow-x:hidden;
+}
+
+/* PRELOADER */
+#preloader {
+    position:fixed; inset:0;
+    background:#fff;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    z-index:9999;
+    transition:opacity .8s;
+}
+#preloader.hide {
+    opacity:0;
+    pointer-events:none;
+}
+#preloader img {
+    width:30vw;
+    max-width:150px;
+    margin-bottom:20px;
+}
+.loader {
+    width:50px;
+    height:50px;
+    border:6px solid #e0e0e0;
+    border-top-color:#000;
+    border-radius:50%;
+    animation: spinPause 1.4s ease-in-out infinite;
+}
+@keyframes spinPause {
+    0%{transform:rotate(0deg);}
+    60%{transform:rotate(360deg);}
+    100%{transform:rotate(360deg);}
+}
+
+/* BUTTON GRIDS */
+.button-grid {
+    display:grid;
+    gap:12px;
+    width:90%;
+    max-width:500px;
+    margin:20px auto;
+    justify-items:center;
+    transition:all 0.4s ease;
+}
+#mainGrid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+#courseGrid {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+/* ГОЛОВНІ КНОПКИ (на головній) */
+.btn {
+    width:100%;
+    padding:14px;
+    font-size:14px;
+    font-weight:600;
+    text-align:center;
+    border-radius:10px;
+    background:linear-gradient(180deg,#1c1c1c,#0f0f0f);
+    color:#f2f2f2;
+    border:1px solid #000;
+    box-shadow:0 2px 8px rgba(0,0,0,0.5);
+    cursor:pointer;
+    opacity:0;
+    transform:translateY(20px);
+    transition:all 0.4s ease;
+    box-sizing:border-box;
+}
+.btn.show {opacity:1; transform:translateY(0);}
+.button-grid.hide {opacity:0; pointer-events:none; transform:translateY(-20px);}
+#courseGrid .btn {opacity:1 !important; transform:translateY(0) !important;}
+
+/* CLOSE BUTTON */
+.close-btn {
+    position:fixed;
+    top:15px;
+    left:15px;
+    background:#000;
+    color:#fff;
+    font-size:18px;
+    font-weight:bold;
+    width:28px;
+    height:28px;
+    line-height:28px;
+    text-align:center;
+    border-radius:50%;
+    cursor:pointer;
+    z-index:999;
+    display:none;
+}
+.close-btn.show {display:block;}
+
+/* COMMENT BUTTON */
+.comment-fab {
+    position:fixed;
+    bottom:14px;
+    left:50%;
+    transform:translateX(-50%);
+    width:52px;
+    height:52px;
+    border-radius:50%;
+    background:#fff;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    cursor:pointer;
+    z-index:1000;
+    transition:all 0.3s ease;
+}
+.comment-box {
+    position:fixed;
+    bottom:80px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    width:92%;
+    max-width:420px;
+    background:#fff;
+    border-radius:16px;
+    padding:16px;
+    box-shadow:0 12px 30px rgba(0,0,0,.3);
+    opacity:0;
+    pointer-events:none;
+    transition:all 0.3s ease;
+}
+.comment-box.show {
+    opacity:1;
+    pointer-events:auto;
+    transform:translateX(-50%) translateY(0);
+}
+.comment-header {
+    display:flex;
+    justify-content:space-between;
+    font-weight:700;
+} 
+.comment-header span {cursor:pointer;}
+.comment-box textarea {
+    width:100%;
+    height:90px;
+    margin-top:10px;
+    border-radius:10px;
+    padding:10px;
+    border:1px solid #ccc;
+    box-sizing:border-box;
+}
+.comment-box button {
+    width:100%;
+    margin-top:10px;
+    padding:12px;
+    border-radius:10px;
+    background:#000;
+    color:#fff;
+    border:none;
+    font-weight:600;
+}
+#mediaName, #sendStatus {margin-top:6px; font-size:14px; text-align:center;}
+
+/* FULLSCREEN TEXT */
+.fullscreen-text {
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.35);
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding:20px 0;
+    font-size:16px;
+    line-height:1.7;
+    z-index:10000;
+    opacity:0;
+    pointer-events:none;
+    overflow-y:auto;
+    transition:opacity 0.3s ease;
+}
+.fullscreen-text.show {
+    opacity:1;
+    pointer-events:auto;
+}
+.fullscreen-text .text-card {
+    background:#fff;
+    border-radius:20px;
+    padding:12px; /* зменшено */
+    width:90vw;
+    max-width:400px; /* зменшено */
+    box-shadow:0 12px 36px rgba(0,0,0,0.25);
+    height:auto;
+    font-size:0.8em; /* зменшено текст */
+    overflow:visible;
+}
+.fullscreen-text .close-text {
+    position:sticky;
+    top:0;
+    float:right;
+    cursor:pointer;
+    font-weight:bold;
+    font-size:18px;
+    color:#000;
+    background:#fff;
+    border-radius:50%;
+    width:28px;
+    height:28px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:10001;
+}
+
+/* SUBTEXT BOX всередині курсу */
+.subtext-box {
+    position: relative;
+    background: #111;
+    color: #f1f1f1;
+    border-radius: 6px; /* зменшено */
+    padding: 8px; /* зменшено */
+    margin-top: 12px;
+    font-family: monospace;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size:0.7em; /* зменшено текст */
+}
+.subtext-box pre { margin: 0; overflow-x: auto; }
+.subtext-box .copy-btn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: #333;
+    color: #fff;
+    border: none;
+    border-radius: 3px; /* зменшено */
+    padding: 2px 4px; /* зменшено */
+    cursor: pointer;
+    font-size:10px; /* зменшено */
+}
+.subtext-box .copy-btn:hover { background: #555; }
+</style>
+
+
+
+
+</head>
+<body>
+
+<div id="preloader">
+    <img src="https://i.imgur.com/4M34hi2.png">
+    <div class="loader"></div>
+</div>
+
+<div class="close-btn" id="closeBtn">←</div>
+
+<div class="page">
+    <div class="button-grid" id="mainGrid">
+        <div class="btn" data-course="python">Курс Python</div>
+        <div class="btn" data-course="cpp">Курс C++</div>
+        <div class="btn" data-course="js">Курс JS</div>
+        <div class="btn" data-course="html">Курс HTML</div>
+        <div class="btn" data-course="csharp">Курс C#</div>
+        <div class="btn" data-course="css">Курс CSS</div>
+        <div class="btn" data-course="c">Курс C</div>
+        <div class="btn" data-course="html">Курс HTML</div>
+        <div class="btn" data-course="pygame">Курс pygeym</div>
+        <div class="btn" data-course="pip">Курс PIP</div>
+        <div class="btn" data-course="git">Курс GIT</div>
+        <div class="btn" data-course="django">Курс Django</div>
+        <div class="btn" data-course="flask">Курс Flask</div>
+        <div class="btn" data-course="tutor">туторы</div>
+    </div>
+    <div class="button-grid hide" id="courseGrid"></div>
+</div>
+
+<div class="fullscreen-text" id="fullText">
+    <span class="close-text" id="closeText">✕</span>
+    <div id="textContentFS" class="text-card"></div>
+</div>
+
+<div class="comment-fab" id="openComment">💬</div>
+<div class="comment-box" id="commentBox">
+    <div class="comment-header">Комент <span id="closeComment">✕</span></div>
+    <textarea id="commentText" placeholder="Напиши свою идею или сообщи баг..."></textarea>
+    <button onclick="mediaInput.click()">Добавить медиа</button>
+    <input type="file" id="mediaInput" style="display:none">
+    <div id="mediaName"></div>
+    <button id="sendBtn">отправить</button>
+    <div id="sendStatus"></div>
+</div>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand();
+
+const preloader = document.getElementById('preloader');
+const mainGrid = document.getElementById('mainGrid');
+const courseGrid = document.getElementById('courseGrid');
+const closeBtn = document.getElementById('closeBtn');
+const fullText = document.getElementById('fullText');
+const textContentFS = document.getElementById('textContentFS');
+const closeText = document.getElementById('closeText');
+
+const commentBox = document.getElementById("commentBox");
+const openComment = document.getElementById("openComment");
+const closeComment = document.getElementById("closeComment");
+const commentText = document.getElementById("commentText");
+const mediaInput = document.getElementById("mediaInput");
+const mediaName = document.getElementById("mediaName");
+const sendBtn = document.getElementById("sendBtn");
+const sendStatus = document.getElementById("sendStatus");
+
+const user = tg.initDataUnsafe.user;
+const userId = user ? user.id : "Unknown";
+
+/* Курси */
+const courses = {
+    python: [
+        { 
+            title:"Приветствие и объяснение", 
+            text:`<p>привет! Этот курс будет посвящен языку программирования по имени Python!</p>
+<h2>Что тебя ждет?</h2>
+<pre>1. изучение всех основ Python
+2. полная программа по нему
+3. ты научишься хоть чему-то</pre>
+<h2>Желаю тебе удачи!</h2>` 
+        },
+        {
+        title:"кто или что такое Python?", 
+        text:`<h2>это точно я не взял с чата гпт</h2>
+<pre>Python — язык программирования
+
+Python — это высокоуровневый, интерпретируемый, динамический язык программирования 
+общего назначения,
+ который был создан в начале 1990-х годов голландским программистом 
+Гвидо ван Россумом.
+ Первоначальная цель создания языка заключалась в том, чтобы сделать 
+программирование более простым и
+ интуитивно понятным для людей, при этом сохранив мощь и гибкость, 
+присущие профессиональным языкам 
+программирования. Python получил свое название в честь британской 
+комедийной группы Monty Python, а 
+не змеи, что отражает легкий и иногда юмористический подход к 
+разработке.
+
+Одной из ключевых особенностей Python является удобочитаемость 
+кода. Язык использует отступы для 
+обозначения блоков кода, вместо сложных скобок и фигурных 
+конструкций, что делает код визуально 
+чистым и понятным даже для новичков. Благодаря этому Python 
+часто называют языком с "читаемым 
+синтаксисом" — код на нем легко воспринимается не только 
+самим программистом, но и другими 
+разработчиками.
+
+Python является интерпретируемым языком, что означает, что 
+программы на нем выполняются 
+построчно с помощью интерпретатора, а не компилируются заранее
+ в машинный код. Это делает 
+разработку быстрым процессом: программист может сразу запускать
+ и тестировать свой код без долгой 
+стадии компиляции. Однако из-за этого Python может работать 
+медленнее по сравнению с компилируемыми
+ языками вроде C или C++, но в большинстве случаев это компенсируется
+ простотой разработки и огромным 
+количеством готовых библиотек.
+
+Динамическая типизация — еще одно важное свойство Python. 
+Программист не обязан явно указывать типы 
+переменных; интерпретатор сам определяет их во время выполнения 
+программы. Это делает код более гибким 
+и удобным для быстрой разработки прототипов, но требует 
+внимательности при написании больших проектов, 
+чтобы избежать ошибок типов.
+
+Python поддерживает несколько парадигм программирования. Это и 
+объектно-ориентированное программирование
+ (ООП), позволяющее создавать сложные системы с использованием 
+классов и объектов, и процедурное программирование,
+ когда код строится на функциях и последовательных операциях, а 
+также функциональные концепции с использованием 
+функций высшего порядка и лямбда-выражений. Такая многопарадигменность 
+делает Python универсальным инструментом
+ для различных задач.
+
+Одним из главных достоинств Python является его огромная стандартная
+ библиотека и экосистема пакетов
+ В стандартной библиотеке есть модули для работы с файлами, сетью, 
+базами данных, криптографией, 
+регулярными выражениями и многим другим. Помимо стандартных модулей, 
+существует миллионы сторонних
+ библиотек и фреймворков, которые можно установить с помощью пакетного
+ менеджера pip. Например, для 
+веб-разработки есть Django и Flask, для анализа данных — Pandas и NumPy,
+ для машинного обучения — TensorFlow и 
+PyTorch, для графического интерфейса — Tkinter и PyQt.
+
+Python активно используется в различных сферах:
+
+Веб-разработка: создание сайтов, веб-приложений, REST API.
+
+Наука о данных и аналитика: обработка больших массивов данных, 
+визуализация, статистический анализ.
+
+Машинное обучение и искусственный интеллект: создание нейронных 
+сетей, систем распознавания изображений и текста.
+
+Автоматизация и скрипты: автоматизация рутинных задач, работа с
+ файлами, сетью, базами данных.
+
+Игровая индустрия: разработка прототипов игр и инструментов для 
+геймдев-команд.
+
+Образование: Python часто используют как первый язык для обучения
+программированию благодаря его простоте и понятности.
+
+Python постоянно развивается, новая версия языка добавляет современные
+ возможности и улучшает производительность.
+ Сообщество Python одно из самых больших и активных в мире: тысячи 
+разработчиков создают новые библиотеки, фреймворки,
+ инструменты и делятся знаниями через блоги, форумы и конференции.
+
+Сравнение с другими языками:
+
+В отличие от C и C++, Python проще для изучения и написания кода, 
+но медленнее в выполнении.
+
+В отличие от Java, Python не требует сложной структуры классов и 
+строгой типизации, что ускоряет разработку.
+
+В отличие от JavaScript, Python ориентирован не только на браузер, 
+а на широкий спектр приложений, от 
+серверной логики до анализа данных.
+
+Основные принципы и философия Python заключены в документе 
+"The Zen of Python" (Дзен Пайтона), который содержит 
+афоризмы типа: "Красивое лучше, чем уродливое", 
+"Простое лучше, чем сложное", "Явное лучше, чем неявное". 
+Эти принципы формируют стиль написания кода и философию
+ разработки на Python.</pre>`
+        },
+        { 
+            title:"все базовые команды", 
+            text:`<h2>копируй себе на память</h2>
+<div class="subtext-box">
+<pre>print()                — Выводит данные в консоль
+input()                — Принимает ввод от пользователя
+len()                  — Возвращает длину строки, списка или другого итерируемого объекта
+type()                 — Возвращает тип объекта
+str()                  — Преобразует в строку
+int()                  — Преобразует в целое число
+float()                — Преобразует в число с плавающей точкой
+bool()                 — Преобразует в логическое значение True/False
+list()                 — Создает список
+tuple()                — Создает кортеж (неизменяемый список)
+set()                  — Создает множество (уникальные элементы)
+dict()                 — Создает словарь (ключ:значение)
+range()                — Генерирует последовательность чисел
+for ... in ...         — Цикл for
+while ...              — Цикл while
+if ... elif ... else   — Условное выполнение кода
+break                  — Выход из цикла
+continue               — Пропуск текущей итерации цикла
+def ... :              — Создание функции
+return                 — Возвращает значение из функции
+import ...             — Импорт модуля
+from ... import ...    — Импорт конкретной функции/класса из модуля
+as                     — Задаёт псевдоним для импорта
+try ... except ...     — Обработка ошибок
+finally                — Код, который выполнится в любом случае после try
+raise                  — Вызывает собственную ошибку
+with ... as ...        — Контекстный менеджер (например, для работы с файлами)
+open()                 — Открывает файл
+.read()                — Читает содержимое файла
+.write()               — Записывает в файл
+.append()              — Добавляет элемент в список
+.remove()              — Удаляет элемент из списка
+.pop()                 — Удаляет элемент по индексу и возвращает его
+.sort()                — Сортирует список
+.reverse()             — Переворачивает список
+.split()               — Разбивает строку на список
+.join()                — Собирает список в строку
+.upper()               — Преобразует строку в заглавные буквы
+.lower()               — Преобразует строку в строчные буквы
+.strip()               — Удаляет пробелы в начале и в конце строки
+.replace()             — Заменяет часть строки на другую
+in                     — Проверка, есть ли элемент в коллекции
+not in                 — Проверка, нет ли элемента в коллекции
+and                    — Логическое И
+or                     — Логическое ИЛИ
+not                    — Логическое НЕ
+==                     — Равенство
+!=                     — Не равно
+>                      — Больше
+<                      — Меньше
+>=                     — Больше или равно
+<=                     — Меньше или равно
+is                     — Проверка на тождественность объектов
+is not                 — Проверка на разные объекты
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"все команды Turtle", 
+            text:`<h2>копируй на память</h2>
+<div class="subtext-box">
+<pre>import turtle               — Импорт модуля turtle
+turtle.Turtle()             — Создает объект "черепашка"
+turtle.Screen()             — Создает окно для рисования
+turtle.forward(x)           — Двигает черепашку вперед на x пикселей
+turtle.fd(x)                — То же самое, что forward(x)
+turtle.backward(x)          — Двигает черепашку назад на x пикселей
+turtle.bk(x)                — То же самое, что backward(x)
+turtle.rt(angle)            — Поворот черепашки направо на угол angle
+turtle.right(angle)         — То же самое, что rt(angle)
+turtle.lt(angle)            — Поворот черепашки налево на угол angle
+turtle.left(angle)          — То же самое, что lt(angle)
+turtle.goto(x, y)           — Перемещает черепашку в координаты (x, y)
+turtle.setx(x)              — Изменяет координату x черепашки
+turtle.sety(y)              — Изменяет координату y черепашки
+turtle.setheading(angle)    — Поворачивает черепашку в угол angle
+turtle.home()               — Возвращает черепашку в центр и поворачивает на 0°
+turtle.circle(radius, extent=None) — Рисует круг радиусом radius, extent — часть круга
+turtle.dot(size, color)     — Рисует точку размером size и цветом color
+turtle.stamp()              — Оставляет отпечаток черепашки
+turtle.undo()               — Отменяет последнее действие черепашки
+turtle.clear()              — Очищает экран (не трогает положение черепашки)
+turtle.reset()              — Очищает экран и сбрасывает черепашку в центр
+turtle.speed(speed)          — Устанавливает скорость черепашки (0-10)
+turtle.color(color)         — Устанавливает цвет линии черепашки
+turtle.pencolor(color)      — Устанавливает цвет пера
+turtle.fillcolor(color)     — Устанавливает цвет заливки
+turtle.begin_fill()         — Начинает заливку
+turtle.end_fill()           — Заканчивает заливку
+turtle.pensize(width)       — Устанавливает толщину линии
+turtle.width(width)         — То же, что pensize
+turtle.penup()              — Поднимает перо (черепашка не рисует при движении)
+turtle.pendown()            — Опускает перо (черепашка рисует при движении)
+turtle.showturtle()         — Показывает черепашку
+turtle.hideturtle()         — Скрывает черепашку
+turtle.isdown()             — Проверяет, опущено ли перо
+turtle.done()               — Завершает работу черепашки и окно остаётся
+turtle.bgcolor(color)       — Устанавливает цвет фона
+turtle.reset()              — Сброс черепашки и экрана
+turtle.tracer(n)            — Устанавливает количество обновлений экрана (ускорение анимации)
+turtle.update()             — Принудительно обновляет экран
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"все часто использумые команды os", 
+            text:`<h2>копируй на память</h2><div class="subtext-box">
+<pre>os.getcwd()                 — Показать текущую рабочую директорию
+os.chdir(path)              — Изменить рабочую директорию
+os.listdir(path='.')        — Список файлов и папок в директории
+os.mkdir(path)              — Создать папку
+os.makedirs(path)           — Создать папки рекурсивно
+os.rmdir(path)              — Удалить пустую папку
+os.removedirs(path)         — Удалить папки рекурсивно
+os.remove(path)             — Удалить файл
+os.unlink(path)             — То же, что remove(path)
+os.rename(src, dst)         — Переименовать файл или папку
+os.replace(src, dst)        — Переместить или заменить файл
+os.path.exists(path)        — Проверить, существует ли путь
+os.path.isfile(path)        — Проверить, является ли путь файлом
+os.path.isdir(path)         — Проверить, является ли путь папкой
+os.path.join(path1, path2)  — Объединить части пути
+os.path.basename(path)      — Получить имя файла
+os.path.dirname(path)       — Получить путь к папке
+os.path.split(path)         — Разделить путь на папку и имя файла
+os.path.splitext(path)      — Разделить имя файла и расширение
+os.path.getsize(path)       — Размер файла в байтах
+os.path.getmtime(path)      — Время последней модификации
+os.path.getctime(path)      — Время создания файла
+os.environ                  — Словарь переменных окружения
+os.putenv(key, value)       — Установить переменную окружения
+os.system(command)          — Выполнить команду в терминале
+os.startfile(path)          — Открыть файл с помощью программы по умолчанию (Windows)
+os.walk(top, topdown=True)  — Рекурсивно обходить директорию
+os.stat(path)               — Получить информацию о файле (размер, права, даты)
+os.chmod(path, mode)        — Изменить права доступа к файлу
+os.utime(path, times)       — Изменить время доступа и модификации файла
+os.access(path, mode)       — Проверка прав доступа к файлу (os.R_OK, W_OK, X_OK)
+os.cpu_count()              — Количество процессоров
+os.getlogin()               — Имя пользователя
+os.getpid()                 — ID текущего процесса
+os.getppid()                — ID родительского процесса
+os.fork()                   — Создать новый процесс (Linux/Unix)
+os.path.abspath(path)       — Абсолютный путь
+os.path.normpath(path)      — Нормализация пути
+os.path.realpath(path)      — Истинный путь (с учётом символических ссылок)
+os.path.relpath(path, start=os.curdir) — Относительный путь
+os.path.isabs(path)         — Проверка, абсолютный ли путь
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"все часто использумые команды Import", 
+            text:`<h2>копируй на память</h2><div class="subtext-box">
+<pre>import math                 — Математические функции: sqrt, sin, cos, factorial, ceil, floor
+import random               — Случайные числа, shuffle, randint, choice, uniform
+import datetime             — Дата и время, timedelta, now, date, time
+import time                 — Время, sleep, time(), perf_counter()
+import os                   — Работа с ОС: файлы, папки, пути, переменные окружения
+import sys                  — Аргументы командной строки, sys.exit(), sys.path
+import json                 — Чтение/запись JSON, json.load(), json.dump()
+import pickle               — Сериализация Python объектов
+import re                   — Регулярные выражения: search, match, findall, sub
+import csv                  — Работа с CSV файлами: reader, writer, DictReader
+import shutil               — Копирование, перемещение и удаление файлов/папок
+import subprocess           — Выполнение команд в терминале, запуск внешних программ
+import threading            — Потоки, threading.Thread, Lock, Event
+import multiprocessing      — Многопроцессность, Process, Queue, Pool
+import logging              — Логирование, уровни: DEBUG, INFO, WARNING, ERROR
+import functools            — Высшие функции: wraps, reduce, partial
+import itertools            — Комбинаторика: permutations, combinations, product
+import collections          — Специализированные структуры данных: Counter, deque, namedtuple
+import heapq                — Куча, приоритетная очередь: heappush, heappop
+import socket               — Сетевое программирование, TCP/UDP соединения
+import sqlite3              — Работа с SQLite базами: connect, cursor, execute
+import pathlib              — Работа с путями: Path, exists(), is_file(), is_dir()
+import urllib.request       — Загрузка данных из интернета: urlopen, Request
+import requests             — HTTP-запросы (требует pip install requests)
+import webbrowser           — Открытие браузера: webbrowser.open()
+import zipfile              — Работа с архивами .zip: ZipFile, extractall
+import tarfile              — Работа с архивами .tar: TarFile, extractall
+import configparser         — Чтение/запись конфигурационных файлов .ini
+import socketserver         — Серверные сокеты
+import queue                — Очереди: FIFO, LIFO, PriorityQueue
+import math, cmath          — Математика: комплексные числа, sin, cos, exp
+import decimal              — Работа с числами с фиксированной точностью
+import fractions            — Дроби: Fraction
+import bisect               — Двоичный поиск и вставка в отсортированный список
+import base64               — Кодирование/декодирование Base64
+import hashlib              — Хеширование: md5, sha1, sha256
+import hmac                 — Криптографические подписи
+import getpass              — Безопасный ввод пароля
+import argparse             — Аргументы командной строки
+import enum                 — Перечисления: Enum
+import typing               — Аннотации типов: List, Dict, Tuple, Optional
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"ключевые команды Python", 
+            text:`<h2>копируй на память</h2>
+<div class="subtext-box">
+<pre>False      — логическое ложь
+True       — логическая истина
+None       — отсутствие значения
+
+and        — логическое И
+or         — логическое ИЛИ
+not        — логическое НЕ
+
+if         — условие
+elif       — иначе если
+else       — иначе
+
+for        — цикл for
+while      — цикл while
+break      — выход из цикла
+continue   — переход к следующей итерации
+pass       — пустая операция
+
+def        — объявление функции
+return     — вернуть значение из функции
+lambda     — анонимная функция
+
+class      — объявление класса
+self       — ссылка на объект класса
+
+try        — попытка выполнить код
+except     — обработка ошибки
+finally    — выполняется всегда
+raise      — вызвать ошибку
+
+import     — импорт модуля
+from       — импорт из модуля
+as         — псевдоним
+
+with       — контекстный менеджер
+
+is         — проверка идентичности
+in         — проверка наличия
+
+global     — глобальная переменная
+nonlocal   — переменная внешней функции
+
+assert     — проверка условия (debug)
+del        — удалить объект
+yield      — вернуть значение генератора
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"все встроенные команды", 
+            text:`<h2>копируй на память</h2>
+<div class="subtext-box">
+<pre>print()        — вывод на экран
+input()        — ввод данных
+len()          — длина объекта
+type()         — тип объекта
+id()           — ID объекта в памяти
+
+int()          — целое число
+float()        — число с плавающей точкой
+str()          — строка
+bool()         — логическое значение
+list()         — список
+tuple()        — кортеж
+set()          — множество
+dict()         — словарь
+
+range()        — диапазон чисел
+enumerate()    — индекс + значение
+zip()          — объединение списков
+
+sum()          — сумма
+min()          — минимальное значение
+max()          — максимальное значение
+abs()          — модуль числа
+round()        — округление
+
+sorted()       — сортировка
+reversed()     — обратный порядок
+
+open()         — открыть файл
+read()         — читать файл
+write()        — записать в файл
+
+help()         — справка
+dir()          — список атрибутов
+vars()         — переменные объекта
+globals()      — глобальные переменные
+locals()       — локальные переменные
+
+eval()         — выполнить код из строки
+exec()         — выполнить Python-код
+
+map()          — применить функцию
+filter()       — фильтрация
+any()          — хотя бы один True
+all()          — все True
+
+hash()         — хеш объекта
+bin()          — бинарное число
+oct()          — восьмеричное число
+hex()          — шестнадцатеричное число
+chr()          — символ по коду
+ord()          — код символа
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"ОПЕРАТОРЫ PYTHON", 
+            text:`<h2>копируй на память</h2><div class="subtext-box">
+<pre>+   — сложение
+-   — вычитание
+*   — умножение
+/   — деление
+//  — целочисленное деление
+%   — остаток от деления
+**  — степень
+
+==  — равно
+!=  — не равно
+>   — больше
+<   — меньше
+>=  — больше или равно
+<=  — меньше или равно
+
+=   — присваивание
++=  — плюс равно
+-=  — минус равно
+*=  — умножить и присвоить
+/=  — разделить и присвоить
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"методы типов данных(основные)", 
+            text:`<h2>копируй на память</h2>
+<div class="subtext-box">
+<pre>.lower()     — в нижний регистр
+.upper()     — в верхний регистр
+.strip()     — убрать пробелы
+.split()     — разбить строку
+.replace()   — заменить
+.find()      — найти подстроку
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"📌 Списки (list)", 
+            text:`<h2>копируй</h2>
+<div class="subtext-box">
+<pre>.append()    — добавить элемент
+.remove()    — удалить элемент
+.pop()       — удалить по индексу
+.sort()      — сортировка
+.reverse()   — перевернуть
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"📌 Словари (dict)", 
+            text:`<h2>копируй</h2>
+<div class="subtext-box">
+<pre>.keys()      — ключи
+.values()    — значения
+.items()     — пары ключ-значение
+.get()       — получить значение
+.pop()       — удалить ключ
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        }
+    ],
+    cpp: [
+        { title:"Приветствие", text:`<p>Этот курс посвящён языку программирования C++</p>` },
+        { title:"Hello World", text:`<div class="subtext-box"><pre>#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "Hello World";
+    return 0;
+}</pre>
+<button class="copy-btn">📋</button>
+</div>` }
+    ],
+    js: [
+        { title:"Введение в JavaScript", text:`<p>JavaScript — язык для браузера и не только</p>` },
+        { title:"Переменные", text:`<div class="subtext-box"><pre>let a = 5;
+const b = 10;
+var c = 3;</pre>
+<button class="copy-btn">📋</button>
+</div>` }
+    ],
+    html: [
+        { title:"Что такое HTML", text:`<p>HTML — язык разметки страниц</p>` },
+        { title:"Базовая структура", text:`<div class="subtext-box"><pre>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;&lt;/head&gt;
+&lt;body&gt;&lt;/body&gt;
+&lt;/html&gt;</pre>
+<button class="copy-btn">📋</button>
+</div>` }
+    ],
+    csharp: [
+        { title:"Введение в C#", text:`<p>C# — язык от Microsoft</p>` },
+        { title:"Hello World", text:`<div class="subtext-box"><pre>using System;
+
+class Program {
+    static void Main() {
+        Console.WriteLine("Hello World");
+    }
+}</pre>
+<button class="copy-btn">📋</button>
+</div>` }
+    ],
+    css: [
+        { title:"Введение в CSS", text:`<div class="subtext-box"><pre>body { margin:0; padding:0; }</pre>
+<button class="copy-btn">📋</button>
+</div>` },
+        { title:"Селекторы и свойства", text:`<div class="subtext-box"><pre>h1 { color:red; }</pre>
+<button class="copy-btn">📋</button>
+</div>` }
+    ],
+    c: [
+        { title:"Введение в C", text:`<div class="subtext-box"><pre>#include &lt;stdio.h&gt;
+
+int main() {
+    printf("Hello World");
+    return 0;
+}</pre>
+<button class="copy-btn">📋</button>
+</div>` }
+    ],
+    pygame: [
+        { title:"Основы Pygame", text:`<div class="subtext-box"><pre>import pygame</pre>
+<button class="copy-btn">📋</button>
+</div>` }
+    ],
+    pip: [
+        { title:"🔹 ОСНОВНЫЕ pip КОМАНДЫ", text:`<h2>копируй себе</h2>
+<div class="subtext-box"><pre>pip install <package>      — установить пакет
+pip uninstall <package>    — удалить пакет
+pip list                   — список установленных
+pip show <package>         — информация о пакете
+pip freeze                 — список зависимостей
+pip install -r requirements.txt — установка из файла
+pip install --upgrade pip  — обновить pip
+</pre>
+<button class="copy-btn">📋</button>
+</div>` },
+        { 
+            title:"🔹 HTTP / API / ЗАПРОСЫ", 
+            text:`<h2>копируй себе</h2>
+<div class="subtext-box">
+<pre>pip install requests        — HTTP-запросы (основа)
+pip install httpx           — быстрые async-запросы
+pip install aiohttp         — асинхронные запросы
+pip install urllib3         — низкоуровневый HTTP
+pip install cloudscraper    — обход Cloudflare</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"🔹 ПАРСИНГ / SCRAPING", 
+            text:`<h2>копируй себе</h2>
+<div class="subtext-box">
+<pre>pip install beautifulsoup4  — HTML парсинг
+pip install lxml            — быстрый парсер
+pip install parsel          — XPath / CSS селекторы
+pip install scrapy          — мощный парсер-фреймворк
+pip install newspaper3k     — парсинг статей
+pip install feedparser      — RSS парсинг
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"🔹 БРАУЗЕР / АВТОМАТИЗАЦИЯ", 
+            text:`<h2></h2>
+<div class="subtext-box">
+<pre>pip install selenium        — управление браузером
+pip install playwright     — современный браузер-бот
+pip install pyppeteer      — Chrome automation
+pip install undetected-chromedriver — антидетект
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"🔹 TELEGRAM / DISCORD / БОТЫ", 
+            text:`<h2>копируй себе</h2>
+<div class="subtext-box">
+<pre>pip install pyTelegramBotAPI — Telegram боты
+pip install python-telegram-bot — Telegram API
+pip install aiogram          — async Telegram боты
+pip install discord.py       — Discord боты
+pip install telethon         — Telegram user API
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"🔹 WEB / САЙТЫ", 
+            text:`<h2>копируй себе</h2>
+<div class="subtext-box">
+<pre>pip install flask            — легкий веб-сервер
+pip install django           — мощный веб-фреймворк
+pip install fastapi          — API + высокая скорость
+pip install uvicorn          — ASGI сервер
+pip install gunicorn         — production сервер
+pip install jinja2           — HTML шаблоны
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"🔹 БАЗЫ ДАННЫХ", 
+            text:`<h2>копируй себе</h2>
+<div class="subtext-box">
+<pre>pip install sqlite3          — встроенная БД
+pip install psycopg2         — PostgreSQL
+pip install pymysql          — MySQL
+pip install sqlalchemy       — ORM
+pip install redis            — Redis
+pip install pymongo          — MongoDB
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"🔹 ФАЙЛЫ / ДОКУМЕНТЫ", 
+            text:`<h2>копируй себе</h2>
+<div class="subtext-box">
+<pre>pip install pillow           — работа с изображениями
+pip install opencv-python    — компьютерное зрение
+pip install pytesseract      — OCR (текст с картинок)
+pip install python-docx      — Word файлы
+pip install openpyxl         — Excel
+pip install pandas           — таблицы / CSV
+pip install PyPDF2           — PDF
+pip install reportlab        — создание PDF
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"🔹 СИСТЕМА / ОС", 
+            text:`<h2>копируй себе</h2>
+<div class="subtext-box">
+<pre>pip install psutil           — процессы, RAM, CPU
+pip install pyautogui        — управление мышью
+pip install keyboard         — клавиатура
+pip install mouse            — мышь
+pip install colorama         — цвета в консоли
+pip install tqdm             — прогресс-бары
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"🔹 СЕТЬ / ПРОКСИ", 
+            text:`<h2>копируй себе</h2>
+<div class="subtext-box">
+<pre>pip install socks            — SOCKS прокси
+pip install pysocks          — прокси
+pip install stem             — Tor
+pip install scapy            — сетевые пакеты
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"🔹 ДАННЫЕ / АНАЛИТИКА", 
+            text:`<h2>копируй себе</h2>
+<div class="subtext-box">
+<pre>pip install numpy            — математика
+pip install scipy            — вычисления
+pip install matplotlib       — графики
+pip install seaborn          — визуализация
+pip install plotly           — интерактивные графики
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"🔹 ИИ / ML (если нужно)", 
+            text:`<h2>копируй себе</h2>
+<div class="subtext-box">
+<pre>pip install torch            — PyTorch
+pip install tensorflow       — TensorFlow
+pip install scikit-learn     — ML
+pip install transformers    — NLP модели
+pip install openai           — API OpenAI
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        },
+        { 
+            title:"🔹 УТИЛИТЫ", 
+            text:`<h2>копируй себе</h2>
+<div class="subtext-box">
+<pre>pip install python-dotenv    — .env файлы
+pip install faker            — фейковые данные
+pip install loguru           — логирование
+pip install rich             — красивая консоль
+pip install click            — CLI утилиты
+</pre>
+<button class="copy-btn">📋</button>
+</div>` 
+        }
+    ],
+    git: [
+        { title:"Основы Git", text:`<div class="subtext-box"><pre>git init
+git add .
+git commit -m "first commit"</pre>
+<button class="copy-btn">📋</button>
+</div>` }
+    ],
+django: [
+        { title:"Приветствие", text:`<p>Этот курс посвящён фреймворку по имени Django!</p>
+<h2>что тебя тут ждет?</h2>
+<pre>1.мы пройдем и обгрунтуем все знания Django
+     2.ты научишься делать свои сайты на нем
+     3.а так же ты научишься делать свои боты на нем</pre>` },
+        { title:"что такое Django?", text:`<pre>1. Определение
+
+Django — это высокоуровневый веб-фреймворк на языке Python,
+ который позволяет быстро и удобно создавать веб-приложения
+ и сайты.
+Фреймворк — это своего рода «каркас» или «шаблон» для 
+разработки, который предоставляет готовые инструменты, 
+чтобы не писать всё с нуля.
+
+Проще говоря, Django — это набор готовых инструментов, 
+который помогает программисту создавать веб-сайты быстрее и 
+безопаснее.
+
+2. Основные особенности Django
+
+Быстрая разработка (Rapid Development)
+Django был создан так, чтобы максимально ускорить процесс
+ разработки: меньше писать однотипного кода, больше 
+использовать готовые решения.
+
+Все включено («Batteries included»)
+Django поставляется с множеством встроенных функций:
+
+ORM (Object-Relational Mapping) для работы с 
+базами данных
+
+Система аутентификации (логин/регистрация)
+
+Панель администратора
+
+Поддержка шаблонов (HTML-шаблоны)
+
+Защита от популярных уязвимостей (CSRF, XSS, 
+SQL Injection)
+
+Безопасность
+Django автоматически защищает от многих уязвимостей, 
+о которых новичку сложно помнить. Например:
+
+SQL-инъекции
+
+Межсайтовый скриптинг (XSS)
+
+Подделка запросов (CSRF)
+
+Масштабируемость
+Приложения на Django могут расти от маленьких сайтов до 
+крупных проектов с миллионами пользователей.
+
+Поддержка больших сообществ и библиотек
+У Django огромное сообщество и множество готовых библиотек,
+ которые можно использовать для расширения функционала.
+
+3. Основные компоненты Django
+
+Models (Модели)
+Определяют структуру данных, то есть таблицы базы данных.
+Пример: модель User может содержать поля name, email, 
+password.
+
+Views (Представления)
+Содержат логику обработки запросов от пользователей и 
+формируют ответы.
+Пример: функция, которая получает список товаров и 
+возвращает их на страницу.
+
+Templates (Шаблоны)
+HTML-шаблоны, которые отображают данные 
+пользователю.
+Пример: HTML-страница, где выводится список товаров 
+с их названием и ценой.
+
+URL Dispatcher (Маршрутизация)
+Система, которая определяет, какая страница или функция
+ вызывается при переходе по конкретному URL.
+
+Admin (Админ-панель)
+Встроенная панель управления сайтом, которая позволяет 
+редактировать данные в базе без написания отдельного 
+интерфейса.
+
+4. Принцип работы Django (коротко)
+
+Пользователь делает запрос (например, открывает 
+страницу сайта).
+
+Django смотрит URL и выбирает нужное View.
+
+View может обратиться к Model, чтобы получить данные.
+
+Полученные данные передаются в Template, который 
+формирует HTML.
+
+Django отправляет готовую страницу пользователю.
+
+5. Преимущества Django
+
+Быстро создавать сайты и веб-приложения
+
+Высокая безопасность
+
+Поддержка больших проектов
+
+Большое сообщество и документация
+
+Множество встроенных функций (ORM, админка, шаблоны)
+
+6. Когда используют Django
+
+Новостные сайты
+
+Социальные сети
+
+Интернет-магазины
+
+Сервисы с личным кабинетом
+
+API для мобильных приложений</pre>` },
+
+{ title:"как сделать на нем сайт?", text:`<h2>вот пошаговый тутор</h2>
+<h2>1. Установка Django</h2>
+<p>Установи Python (лучше 3.11 или выше).</p>
+<p>Проверка:(в консоль вписывай все команды)</p>
+<div class="subtext-box">
+<pre>python --version
+</pre>
+<button class="copy-btn">📋</button>
+</div>
+<h2>Установи Django через pip:</h2>
+<div class="subtext-box">
+<pre>pip install django
+</pre>
+<button class="copy-btn">📋</button>
+</div>
+ <h2>Проверим, что всё работает:</h2>
+<div class="subtext-box">
+<pre>django-admin --version
+</pre>
+<button class="copy-btn">📋</button>
+</div>
+<h2>2. Создание нового проекта</h2>
+<p>Проект — это весь сайт целиком.</p>
+<p>далее делаем папку на рабочем столе и называем ее mysite</p>
+<p>В терминале:</p>
+<div class="subtext-box">
+<pre>django-admin startproject mysite
+cd mysite
+</pre>
+<button class="copy-btn">📋</button>
+</div>
+<p>после в вашей папке должна быть примерно такая структура:</p>
+<pre>mysite/
+    manage.py       # главный скрипт для управления сайтом
+    mysite/
+        settings.py  # настройки проекта
+        urls.py      # маршруты
+        wsgi.py      # запуск на сервере
+</pre>
+<p>если не такая то создайте недостающие папки/файлы</p>
+<h2>3. Запуск тестового сервера</h2>
+<p>Чтобы увидеть, что сайт работает:</p>
+<div class="subtext-box">
+<pre>python manage.py runserver</pre>
+<button class="copy-btn">📋</button>
+</div>
+<p>Открой в браузере ссылку которую тебе даст консоль</p>
+<p>Ты увидишь стандартную страницу Django — значит всё работает</p>
+<h2>4. Создание приложения</h2>
+<pre>В Django проект состоит из приложений
+ (apps). Пример: блог, магазин, форум
+ — каждый может быть отдельным приложением.</pre>
+<p>Создадим приложение:</p>
+<div class="subtext-box">
+<pre>python manage.py startapp blog
+</pre>
+<button class="copy-btn">📋</button>
+</div>
+<p>структура приложения должна быть такой:</p>
+<pre>blog/
+    models.py     # модели (данные)
+    views.py      # логика
+    urls.py       # маршруты приложения (создаём сами)
+    templates/    # HTML-шаблоны
+</pre>
+<p>Добавь приложение в settings.py проекта:</p>
+<div class="subtext-box">
+<pre>INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'blog',  # <-- наше приложение
+]
+</pre>
+<button class="copy-btn">📋</button>
+</div>
+<h2>5. Создание простой страницы</h2>
+<p>вставь в В blog/models.py это:</p>
+<div class="subtext-box">
+<pre>from django.db import models
+
+class Post(models.Model):
+    title = models.CharField(max_length=200)   # заголовок
+    content = models.TextField()               # текст
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title</pre>
+<button class="copy-btn">📋</button>
+</div>
+
+class Post(models.Model):
+    title = models.CharField(max_length=200)   # заголовок
+    content = models.TextField()               # текст
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
+</pre>
+<p>Применяем модель к базе данных:</p>
+<div class="subtext-box">
+<pre>python manage.py makemigrations
+python manage.py migrate
+</pre>
+<button class="copy-btn">📋</button>
+</div>
+<h2>5.2 Представление (View)</h2>
+<p>В blog/views.py вставляем это:</p>
+<div class="subtext-box">
+<pre>from django.shortcuts import render
+from .models import Post
+
+def index(request):
+    posts = Post.objects.all()  # получаем все записи
+    return render(request, 'index.html', {'posts': posts})
+</pre>
+<button class="copy-btn">📋</button>
+</div>
+<h2>5.3 Шаблон (Template)</h2>
+<p>Создай папку blog/templates/ и файл index.html:</p>
+<p>вставь в index.html шаблон с чата гпт либо свой</p>
+
+<h2>5.4 Маршруты (URL)</h2>
+<p>Создай blog/urls.py:</p>
+<p>вставь в urls.py это:</p>
+<div class="subtext-box">
+<pre>from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.index, name='index'),
+]
+</pre>
+<p>В mysite/urls.py добавь:</p>
+<div class="subtext-box">
+<pre>from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include('blog.urls')),  # подключаем маршруты приложения
+]
+</pre>
+<button class="copy-btn">📋</button>
+</div>
+<h2>6. Админка</h2>
+<p>Создай суперпользователя:</p>
+<p>в смд пишы:</p>
+<div class="subtext-box">
+<pre>python manage.py createsuperuser
+</pre>
+<button class="copy-btn">📋</button>
+</div>
+<p>Введи логин, email, пароль.</p>
+<p>Запусти сервер и открой ссылку которую тебе даст консоль</p>
+<p>если там есть хоть что то то поздравляю!вы сделали свой сайт на Django</p>`},
+    ],
+
+    flask: [
+        { title:"приветствие", text:`<h2>приветствую тебя на курсе по фреймворке Flask</h2>
+<p>что ты здесь научишься?</p>
+<pre>1.ты полностью поймешь что такое Flask
+2.ты научишься делать свои боты на нем
+3.ты научишься делать свои сайты на нем</pre>` 
+      },
+      { 
+            title:"что такое Flask", 
+            text:`<pre>1. Что такое Flask
+
+Flask — это лёгкий (микро) веб-фреймворк на языке Python,
+ предназначенный для создания сайтов, веб-приложений 
+и API.
+
+Если коротко:
+
+Flask — это минимальный инструмент для создания 
+веб-сайтов на Python, где ты сам решаешь, что и 
+как будет работать.
+
+В отличие от Django, Flask не навязывает строгую
+ структуру проекта.
+
+2. Почему Flask называют “микрофреймворком”
+
+Слово «микро» не значит «слабый» или «плохой».
+
+Это значит, что Flask:
+
+не включает кучу встроенных инструментов
+
+даёт только основу
+
+всё остальное подключается по желанию
+
+В Flask по умолчанию есть:
+
+маршрутизация (URL)
+
+обработка запросов и ответов
+
+шаблоны (Jinja2)
+
+сервер для разработки
+
+Нет по умолчанию:
+
+ORM
+
+админки
+
+системы авторизации
+
+миграций БД
+
+Но всё это можно подключить отдельно.
+
+3. Основная идея Flask
+
+Flask строится на принципе:
+
+“Делай только то, что нужно, и ничего лишнего”
+
+Ты полностью контролируешь:
+
+структуру проекта
+
+какие библиотеки использовать
+
+как работать с базой данных
+
+как выглядит архитектура
+
+4. Как работает Flask (просто)
+
+Пользователь открывает URL
+
+Flask проверяет маршрут (route)
+
+Вызывается функция Python
+
+Функция возвращает:
+
+HTML
+
+JSON
+
+текст
+
+Flask отправляет ответ пользователю
+
+
+✅ Очень простой
+✅ Легко учить
+✅ Полный контроль
+✅ Отлично подходит для API
+✅ Минимум магии
+✅ Отлично для небольших проектов
+
+❌ Много нужно настраивать вручную
+❌ Нет стандартной структуры
+❌ Для больших проектов требует опыта
+❌ Нет встроенной админки
+
+Когда выбирают Flask
+
+Flask отлично подходит для:
+
+API и backend для мобильных приложений
+
+Небольших сайтов
+
+Стартапов
+
+Пет-проектов
+
+Telegram-ботов
+
+Микросервисов
+
+</pre>
+<h2>Итог</h2>
+<pre>Flask — это идеальный фреймворк для обучения и простых 
+проектов, где ты хочешь понимать каждый шаг и не зависеть
+ от «магии».</pre>` 
+        },
+        { 
+            title:"как сделать на нем сайт", 
+            text:`<h2>🧩 1. Установка Flask</h2>
+<p>1️⃣ Установи Python</p>
+<p>Проверь в смд:</p>
+<div class="subtext-box">
+<pre>python --version
+</pre>
+<button class="copy-btn">📋</button>
+</div>
+<h2>2️⃣ Установи Flask</h2>
+<div class="subtext-box">
+<pre>pip install flask
+</pre>
+<button class="copy-btn">📋</button>
+</div>
+<p>Проверь:</p>
+<div class="subtext-box">
+<pre>flask --version
+</pre>
+<button class="copy-btn">📋</button>
+</div>
+<h2>📁 2. Структура проекта</h2>
+<p>Создай папку проекта, например flask_site</p>
+<pre>flask_site/
+│
+├── app.py
+├── templates/
+│   ├── base.html
+│   └── index.html
+│
+└── static/
+    └── style.css
+</pre>
+<h2>🧠 3. Основной файл app.py</h2>
+<div class="subtext-box">
+<pre>from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+if __name__ == "__main__":
+    app.run(debug=True)
+</pre>
+<button class="copy-btn">📋</button>
+</div>
+<h2>🧱 4. Шаблоны HTML</h2>
+<p> зайди в templates/base.html и в хтмл вставь свой шаблон</p>
+<p>templates/index.html и тут тоже вставь свой шаблон(главный)</p>
+<h2>🎨 5. Стили static/style.css</h2>
+<p>в style.css вставь шаблон</p>
+<h2>▶️ 6. Запуск сайта</h2>
+<pre>зайди в папку проекта через смд(ты в ней все время должен был быть)
+и вставь эту команду:</pre>
+<div class="subtext-box">
+<pre>python app.py
+</pre>
+<button class="copy-btn">📋</button>
+</div>
+<p>открой в браузере ссылку которую тебе даст смд</p>
+<pre>если на твоем сайте все то что есть в твоих кодах то поздравляю!
+ты сделал свой сайт на Flask</pre>` 
+        },
+      ]
+
+ };
+    // туторіали не трогали
+
+/* Прелоадер */
+setTimeout(()=>{
+    preloader.classList.add('hide');
+    mainGrid.querySelectorAll('.btn').forEach((b,i)=>setTimeout(()=>b.classList.add('show'), i*80));
+},2000);
+
+/* Головні кнопки */
+mainGrid.querySelectorAll('.btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{mainGrid.classList.add('hide'); showSubCourses(btn.dataset.course);});
+});
+
+/* Показ підкурсів */
+function showSubCourses(course){
+    courseGrid.innerHTML="";
+    courseGrid.classList.remove('hide');
+    if(courses[course]){
+        courses[course].forEach(sub=>{
+            const b = document.createElement('div');
+            b.className = 'btn';
+            b.textContent = sub.title;
+            b.addEventListener('click', ()=> showFullText(sub.text));
+            courseGrid.appendChild(b);
+        });
+    }
+    closeBtn.classList.add('show');
+}
+
+/* Назад */
+closeBtn.addEventListener('click', ()=>{
+    courseGrid.innerHTML = "";
+    courseGrid.classList.add('hide');
+    mainGrid.classList.remove('hide');
+    mainGrid.querySelectorAll('.btn').forEach((b,i)=>setTimeout(()=>b.classList.add('show'), i*80));
+    closeBtn.classList.remove('show');
+});
+
+/* Fullscreen текст */
+function showFullText(htmlContent){
+    textContentFS.innerHTML = "";
+    const tempDiv = document.createElement("div");
+    tempDiv.innerHTML = htmlContent;
+    const boxes = tempDiv.querySelectorAll("div.subtext-box");
+    boxes.forEach(box=>{
+        const pre = box.querySelector("pre");
+        if(!pre) return;
+        const btn = document.createElement("button");
+        btn.className = "copy-btn";
+        btn.textContent = "📋";
+        btn.onclick = ()=>{ navigator.clipboard.writeText(pre.textContent).then(()=>{ btn.textContent="✔"; setTimeout(()=> btn.textContent="📋",1000); }); }
+        box.appendChild(btn);
+    });
+    textContentFS.appendChild(tempDiv);
+    fullText.classList.add('show');
+}
+closeText.addEventListener('click', ()=>fullText.classList.remove('show'));
+
+/* Comment box */
+openComment.onclick = ()=> commentBox.classList.add("show");
+closeComment.onclick = ()=> commentBox.classList.remove("show");
+mediaInput.onchange = ()=> mediaName.textContent = mediaInput.files[0]? "📎 "+mediaInput.files[0].name:"";
+
+/* Відправка коментаря */
+sendBtn.onclick = async ()=>{
+    const text = commentText.value.trim();
+    if(!text && !mediaInput.files[0]){ sendStatus.textContent="✖ Введи текст или же выбери медиа"; return; }
+    sendStatus.textContent="⌛ Отправка...";
+    const token="8428011492:AAE2YkAmWKm0LaXUoIZj9Ei7yvGTms-nWPQ";
+    const chat_id="7817496595";
+    try{
+        if(mediaInput.files[0]){
+            const file=mediaInput.files[0];
+            const formData=new FormData();
+            formData.append("chat_id",chat_id);
+            formData.append("photo",file);
+            formData.append("caption",`UserID: ${userId}\n${text}`);
+            await fetch(`https://api.telegram.org/bot${token}/sendPhoto`,{ method:"POST", body:formData });
+        }else{
+            await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({chat_id:chat_id,text:`UserID: ${userId}\n${text}`}) });
+        }
+        sendStatus.textContent="✔ Отправлено";
+    }catch(err){ console.error(err); sendStatus.textContent="✖ Ошибка отправки"; }
+    commentText.value=""; mediaInput.value=""; mediaName.textContent="";
+};
+</script>
+</body>
+</html>
